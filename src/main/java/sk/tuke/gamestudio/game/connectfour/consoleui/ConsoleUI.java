@@ -1,7 +1,5 @@
 package sk.tuke.gamestudio.game.connectfour.consoleui;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
 import sk.tuke.gamestudio.entity.Comment;
 import sk.tuke.gamestudio.entity.Rating;
 import sk.tuke.gamestudio.entity.StepCounter;
@@ -13,7 +11,14 @@ import sk.tuke.gamestudio.service.CommentService;
 import sk.tuke.gamestudio.service.RatingService;
 import sk.tuke.gamestudio.service.StepCounterService;
 
-import java.util.*;
+import java.util.Date;
+import java.util.List;
+import java.util.Scanner;
+
+/**
+ * Interactive console client for Connect Four: play against the bot and
+ * browse or submit scores, ratings and comments through the injected services.
+ */
 public class ConsoleUI {
     // COLORS (ANSI)
     private static final String ANSI_RESET  = "\u001B[0m";
@@ -26,27 +31,19 @@ public class ConsoleUI {
     private String playerName;
     private final Scanner scanner = new Scanner(System.in);
 
-//    private final StepCounterService stepCounterService;
-//    private final RatingService ratingService;
-//    private final CommentService commentService;
-//
-//    public ConsoleUI(StepCounterService stepCounterService,
-//                     RatingService ratingService,
-//                     CommentService commentService) {
-//        this.stepCounterService = stepCounterService;
-//        this.ratingService = ratingService;
-//        this.commentService = commentService;
-//    }
-    @Autowired
-    private StepCounterService stepCounterService;
-
-    @Autowired
-    private RatingService ratingService;
-
-    @Autowired
-    private CommentService commentService;
+    private final StepCounterService stepCounterService;
+    private final RatingService ratingService;
+    private final CommentService commentService;
 
     private int playerMoveCount = 0;
+
+    public ConsoleUI(StepCounterService stepCounterService,
+                     RatingService ratingService,
+                     CommentService commentService) {
+        this.stepCounterService = stepCounterService;
+        this.ratingService = ratingService;
+        this.commentService = commentService;
+    }
 
     public void play() {
         askPlayerName();
@@ -127,8 +124,6 @@ public class ConsoleUI {
     }
 
     private void promptAddComment() {
-       // System.out.println(">> DEBUG: Adding comment from player = " + playerName);
-
         System.out.print(ANSI_GREEN + "Enter your comment: " + ANSI_RESET);
         String userComment = scanner.nextLine();
 
@@ -227,7 +222,10 @@ public class ConsoleUI {
     }
 
     private void saveGameResult(Field field, boolean isPlayerTurn) {
-        if (field.getState() == FieldState.SOLVED && !isPlayerTurn) {
+        if (field.getState() != FieldState.SOLVED) {
+            return; // draw - nothing to record
+        }
+        if (!isPlayerTurn) {
             var bestScores = stepCounterService.getBestScores("ConnectFour");
             boolean isNewBest = bestScores.stream()
                     .noneMatch(score -> score.getPlayer().equals(playerName) && playerMoveCount >= score.getCounter());

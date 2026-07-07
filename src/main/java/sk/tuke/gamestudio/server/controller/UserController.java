@@ -1,29 +1,39 @@
 package sk.tuke.gamestudio.server.controller;
 
-import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.context.WebApplicationContext;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import sk.tuke.gamestudio.entity.User;
+import sk.tuke.gamestudio.server.session.UserSession;
 
+/**
+ * Handles the demo login/logout flow. Authentication is intentionally
+ * simplified (a single shared password) - the point of the project is the
+ * game and its services, not user management.
+ */
 @Controller
-@Scope(WebApplicationContext.SCOPE_SESSION)
 public class UserController {
-    private User loggedUser;
+
+    private static final String DEMO_PASSWORD = "heslo";
+
+    private final UserSession userSession;
+
+    public UserController(UserSession userSession) {
+        this.userSession = userSession;
+    }
 
     @GetMapping({"/", "/login"})
-    public String loginForm(Model model,
-                            @RequestParam(required = false) Boolean error) {
+    public String loginForm(Model model, @RequestParam(required = false) Boolean error) {
         model.addAttribute("error", Boolean.TRUE.equals(error));
         return "login";
     }
 
     @PostMapping("/login")
-    public String login(@RequestParam String login,
-                        @RequestParam String passwd) {
-        if ("heslo".equals(passwd)) {
-            this.loggedUser = new User(login);
+    public String login(@RequestParam String login, @RequestParam String passwd) {
+        if (DEMO_PASSWORD.equals(passwd) && !login.isBlank()) {
+            userSession.login(new User(login.strip()));
             return "redirect:/connect-four";
         }
         return "redirect:/login?error=true";
@@ -31,10 +41,7 @@ public class UserController {
 
     @GetMapping("/logout")
     public String logout() {
-        this.loggedUser = null;
+        userSession.logout();
         return "redirect:/connect-four";
     }
-
-    public User getLoggedUser() { return loggedUser; }
-    public boolean isLogged() { return loggedUser != null; }
 }

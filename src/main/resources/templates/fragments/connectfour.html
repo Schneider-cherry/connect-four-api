@@ -1,15 +1,64 @@
-<div th:fragment="field">
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Game board; swapped in place by htmx after every move. -->
+<div th:fragment="field" id="game-field">
     <table class="game-grid">
-        <tr th:each="row : ${#numbers.sequence(0, tiles.length - 1)}">
-            <td th:each="col : ${#numbers.sequence(0, tiles[0].length - 1)}">
-                <button hx-get="/connect-four/field?column=[[${col}]]"
-                        hx-target="#game-field"
-                        hx-swap="outerHTML"
-                        style="all: unset; cursor: pointer;">
-                    <img th:src="@{'/images/' + ${tiles[row][col]} + '.svg'}"
-                         width="90" height="90"/>
-                </button>
+        <tr th:each="row : ${cells}">
+            <td th:each="cell : ${row}">
+                <a th:attr="hx-get='/connect-four/field?column=' + ${cell.column}"
+                   hx-target="#game-field" hx-swap="outerHTML">
+                    <img th:src="@{'/images/' + ${cell.image} + '.svg'}"
+                         th:class="${cell.cssClass}" width="90" height="90" alt=""/>
+                </a>
             </td>
         </tr>
     </table>
+    <!-- After the player's move, htmx fetches the bot's reply with a short delay. -->
+    <div th:if="${botTurnPending}"
+         hx-get="/connect-four/bot"
+         hx-trigger="load delay:1s"
+         hx-target="#game-field" hx-swap="outerHTML"></div>
 </div>
+
+<!-- Comment list and form. -->
+<section th:fragment="comments" id="comments-section" class="comments-container">
+    <h3>Comments</h3>
+    <ul>
+        <li th:each="c : ${comments}">
+            <b th:text="${c.player}">Player</b>
+            (<small th:text="${#dates.format(c.commentedAt,'dd.MM.yyyy HH:mm')}">time</small>):
+            <span th:text="${c.comment}">comment text</span>
+        </li>
+    </ul>
+    <form hx-post="/connect-four/comment"
+          hx-target="#comments-section"
+          hx-swap="outerHTML"
+          class="comment-form">
+        <textarea name="text" rows="2" required placeholder="Your comment…"></textarea>
+        <button type="submit">Post Comment</button>
+    </form>
+</section>
+
+<!-- Average rating and rating form. -->
+<section th:fragment="average-rating" id="rating-section" class="rating-container">
+    <h3>Average Rating</h3>
+    <p><b th:text="${averageRating}">0</b> ★</p>
+    <form hx-post="/connect-four/rate"
+          hx-target="#rating-section"
+          hx-swap="outerHTML"
+          class="rating-form">
+        <label>
+            Rate this Game:
+            <select name="stars">
+                <option th:each="i : ${#numbers.sequence(1,5)}"
+                        th:value="${i}" th:text="${i}">1</option>
+            </select>
+        </label>
+        <button type="submit">Rate</button>
+    </form>
+</section>
+
+</body>
+</html>

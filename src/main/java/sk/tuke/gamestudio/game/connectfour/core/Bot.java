@@ -3,6 +3,11 @@ package sk.tuke.gamestudio.game.connectfour.core;
 import java.awt.Point;
 import java.util.Random;
 
+/**
+ * Simple Connect Four opponent: takes an immediate win if one exists, blocks
+ * the player's immediate win, otherwise extends its longest chain (preferring
+ * the center) and falls back to a random legal column.
+ */
 public class Bot {
     private final Random random = new Random();
 
@@ -71,8 +76,8 @@ public class Bot {
     }
 
     /**
-     * Оцінює позицію за довжиною найтривкішого зв'язного ланцюжка власних фішок
-     * у будь-якому з 4 напрямків.
+     * Scores a position by the length of the longest connected chain of the
+     * bot's own counters through it, in any of the four directions.
      */
     private int evaluatePosition(Field field, int row, int col) {
         int maxLen = 0;
@@ -88,9 +93,7 @@ public class Bot {
         return maxLen;
     }
 
-    /**
-     * Рахує кількість сусідніх фішок гравця на напрямку (dr,dc)
-     */
+    /** Counts the player's consecutive counters from (r,c) in direction (dr,dc). */
     private int count(Field field, int r, int c, int dr, int dc, TileState player) {
         int cnt = 0;
         int rr = r + dr, cc = c + dc;

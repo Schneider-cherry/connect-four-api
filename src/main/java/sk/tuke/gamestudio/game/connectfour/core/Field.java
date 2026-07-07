@@ -5,6 +5,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * The 6x7 Connect Four board and its rules: dropping counters, win/draw
+ * detection, and the positions of the winning line.
+ */
 public class Field {
     private final int rows = 6;
     private final int cols = 7;
@@ -47,9 +51,12 @@ public class Field {
         return cols;
     }
 
-    /** нові фішки
-     * Ставить фішку, перевіряє виграш.
-     * Якщо виграш, state -> SOLVED та заповнює winPositions.
+    /**
+     * Drops the player's counter into the given column and updates the game
+     * state: {@code SOLVED} (with {@code winPositions} filled) on a win,
+     * {@code FAILED} when the board fills up without a winner.
+     *
+     * @return true if the counter was placed, false if the column is full
      */
     public boolean setTile(int column, TileState player) {
         for (int r = rows - 1; r >= 0; r--) {
@@ -105,7 +112,7 @@ public class Field {
         return count;
     }
 
-    /** Збирає всі точки виграшної лінії */
+    /** Collects all board positions forming the winning line. */
     private List<Point> calculateWinPositions(int r, int c, TileState player) {
         int[][] dirs = {{1,0},{0,1},{1,1},{1,-1}};
         for (int[] d : dirs) {

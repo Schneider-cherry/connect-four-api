@@ -10,17 +10,15 @@
 <div class="container">
     <main class="game-column">
 
-        <!-- Login/Logout -->
         <div class="game-header">
-      <span th:if="${@userController.logged}">
-        Logged in as: <b th:text="${@userController.loggedUser.login}"></b>
-        &nbsp;|&nbsp;<a th:href="@{/logout}">Logout</a>
-      </span>
-            <span th:if="${not @userController.logged}">
-        Not logged. Please <a th:href="@{/login}">Login</a>.
-      </span>
+            <span th:if="${@userSession.logged}">
+                Logged in as: <b th:text="${@userSession.user.login}"></b>
+                &nbsp;|&nbsp;<a th:href="@{/logout}">Logout</a>
+            </span>
+            <span th:unless="${@userSession.logged}">
+                Not logged. Please <a th:href="@{/login}">Login</a>.
+            </span>
         </div>
-
 
         <div class="title-container">
             <h1 class="game-title">Connect Four</h1>
@@ -32,15 +30,14 @@
         </div>
 
         <div class="side-logo">
-            <img src="/images/player-vs-ai.svg" alt="Player vs AI" />
+            <img src="/images/player-vs-ai.svg" alt="Player vs AI"/>
             <div class="side-logo-label">Player vs AI</div>
         </div>
 
-
         <div class="game-container">
-            <img src="/images/board-layer-white-large.svg" alt="White Holes" class="board-overlay"/>
-            <div id="game-field" th:utext="${htmlField}"></div>
-            <img src="/images/board-layer-black-large.svg" alt="Black Board" class="board-background"/>
+            <img src="/images/board-layer-white-large.svg" alt="" class="board-overlay"/>
+            <div th:replace="~{fragments/connectfour :: field}"></div>
+            <img src="/images/board-layer-black-large.svg" alt="" class="board-background"/>
         </div>
 
         <div class="turn-banner"
@@ -51,7 +48,6 @@
     </main>
 
     <aside class="sidebar">
-        <!-- Best Scores -->
         <section class="best-scores">
             <h3>Best Scores</h3>
             <ul>
@@ -62,45 +58,9 @@
             </ul>
         </section>
 
-        <!-- Comments -->
-        <section id="comments-section" class="comments-container">
-            <h3>Comments</h3>
-            <ul>
-                <li th:each="c : ${comments}">
-                    <b th:text="${c.player}">Player</b>
-                    (<small th:text="${#dates.format(c.commentedAt,'dd.MM.yyyy HH:mm')}">time</small>):
-                    <span th:text="${c.comment}">comment text</span>
-                </li>
-            </ul>
-            <form hx-post="@{/connect-four/comment}"
-                  hx-trigger="submit"
-                  hx-target="#comments-section"
-                  hx-swap="outerHTML"
-                  class="comment-form">
-                <textarea name="text" rows="2" placeholder="Your comment…"></textarea>
-                <button type="submit">Post Comment</button>
-            </form>
-        </section>
+        <section th:replace="~{fragments/connectfour :: comments}"></section>
 
-        <!-- Rating -->
-        <section id="rating-section" class="rating-container">
-            <h3>Average Rating</h3>
-            <p><b th:text="${averageRating}">0</b> ★</p>
-            <form hx-post="@{/connect-four/rate}"
-                  hx-trigger="submit"
-                  hx-target="#rating-section"
-                  hx-swap="outerHTML"
-                  class="rating-form">
-                <label>
-                    Rate this Game:
-                    <select name="stars">
-                        <option th:each="i : ${#numbers.sequence(1,5)}"
-                                th:value="${i}" th:text="${i}">1</option>
-                    </select>
-                </label>
-                <button type="submit">Rate</button>
-            </form>
-        </section>
+        <section th:replace="~{fragments/connectfour :: average-rating}"></section>
     </aside>
 </div>
 </body>
