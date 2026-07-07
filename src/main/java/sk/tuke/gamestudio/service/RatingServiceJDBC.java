@@ -33,7 +33,7 @@ public class RatingServiceJDBC extends AbstractJdbcService implements RatingServ
         try (var connection = openConnection();
              var statement = connection.prepareStatement(INSERT)) {
             statement.setString(1, rating.getPlayer());
-            statement.setTimestamp(2, new Timestamp(rating.getPlayed_at().getTime()));
+            statement.setTimestamp(2, new Timestamp(rating.getPlayedAt().getTime()));
             statement.setString(3, rating.getGame());
             statement.setInt(4, rating.getRating());
             statement.executeUpdate();

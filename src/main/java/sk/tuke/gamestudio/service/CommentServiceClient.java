@@ -1,19 +1,22 @@
 package sk.tuke.gamestudio.service;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.client.RestTemplate;
 import sk.tuke.gamestudio.entity.Comment;
 
 import java.util.Arrays;
-import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 
+/** {@link CommentService} implementation that calls the GameStudio REST API. */
 public class CommentServiceClient implements CommentService {
-    private final String url = "http://localhost:8080/api/Comment";
 
-    @Autowired
-    private RestTemplate restTemplate;
+    private final RestTemplate restTemplate;
+    private final String url;
+
+    public CommentServiceClient(RestTemplate restTemplate, String apiBaseUrl) {
+        this.restTemplate = restTemplate;
+        this.url = apiBaseUrl + "/api/comments";
+    }
 
     @Override
     public void addComment(Comment comment) {
@@ -28,6 +31,6 @@ public class CommentServiceClient implements CommentService {
 
     @Override
     public void reset() {
-        throw new UnsupportedOperationException("Reset is not supported on web interface");
+        restTemplate.delete(url);
     }
 }

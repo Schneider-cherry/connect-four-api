@@ -1,16 +1,20 @@
 package sk.tuke.gamestudio.service;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.client.RestTemplate;
 import sk.tuke.gamestudio.entity.Rating;
 
 import java.util.Objects;
 
+/** {@link RatingService} implementation that calls the GameStudio REST API. */
 public class RatingServiceClient implements RatingService {
-    private final String url = "http://localhost:8080/api/Rating";
 
-    @Autowired
-    private RestTemplate restTemplate;
+    private final RestTemplate restTemplate;
+    private final String url;
+
+    public RatingServiceClient(RestTemplate restTemplate, String apiBaseUrl) {
+        this.restTemplate = restTemplate;
+        this.url = apiBaseUrl + "/api/ratings";
+    }
 
     @Override
     public void setRating(Rating rating) {
@@ -31,6 +35,6 @@ public class RatingServiceClient implements RatingService {
 
     @Override
     public void reset() {
-        throw new UnsupportedOperationException("Reset is not supported on web interface");
+        restTemplate.delete(url);
     }
 }

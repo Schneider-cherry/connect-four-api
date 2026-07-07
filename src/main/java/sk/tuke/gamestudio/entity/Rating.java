@@ -1,52 +1,85 @@
 package sk.tuke.gamestudio.entity;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 
 import java.io.Serializable;
 import java.util.Date;
+
+/**
+ * A player's 1-5 star rating of a game.
+ */
 @Entity
-public class Rating  implements Serializable {
+public class Rating implements Serializable {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int ident;
 
-    private String game;
+    @NotBlank
+    @Column(nullable = false)
     private String player;
-    private Date played_at;
+
+    @NotBlank
+    @Column(nullable = false)
+    private String game;
+
+    @Column(name = "played_at", nullable = false)
+    private Date playedAt;
+
+    @Min(1)
+    @Max(5)
     private int rating;
 
+    public Rating() {
+    }
 
     public Rating(String player, String game, int rating, Date playedAt) {
         this.player = player;
         this.game = game;
         this.rating = rating;
-        this.played_at = playedAt;
+        this.playedAt = playedAt;
     }
 
-    public Rating() {
-
-    }
-
-    public String getGame() {
-        return game;
+    public int getIdent() {
+        return ident;
     }
 
     public String getPlayer() {
         return player;
     }
 
-    public Date getPlayed_at() {
-        return played_at;
+    public void setPlayer(String player) {
+        this.player = player;
+    }
+
+    public String getGame() {
+        return game;
+    }
+
+    public void setGame(String game) {
+        this.game = game;
+    }
+
+    public Date getPlayedAt() {
+        return playedAt;
+    }
+
+    public void setPlayedAt(Date playedAt) {
+        this.playedAt = playedAt;
     }
 
     public int getRating() {
         return rating;
     }
 
-    public int getIdent() {
-        return ident;
+    public void setRating(int rating) {
+        this.rating = rating;
     }
 }

@@ -36,7 +36,7 @@ public class CommentServiceJDBC extends AbstractJdbcService implements CommentSe
             statement.setString(1, comment.getPlayer());
             statement.setString(2, comment.getGame());
             statement.setString(3, comment.getComment());
-            statement.setTimestamp(4, new Timestamp(comment.getCommented_at().getTime()));
+            statement.setTimestamp(4, new Timestamp(comment.getCommentedAt().getTime()));
             statement.setInt(5, comment.getRating());
             statement.executeUpdate();
         } catch (SQLException e) {

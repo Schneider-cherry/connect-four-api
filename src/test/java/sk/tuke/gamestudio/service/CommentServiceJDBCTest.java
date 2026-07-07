@@ -32,6 +32,6 @@ public class CommentServiceJDBCTest {
         assertEquals("ConnectFour", c.getGame());
         assertEquals("Nice game! For my pc..", c.getComment());
         assertEquals(4, c.getRating());
-        assertNotNull(c.getCommented_at());
+        assertNotNull(c.getCommentedAt());
     }
 }

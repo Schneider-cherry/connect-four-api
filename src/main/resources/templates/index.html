@@ -68,7 +68,7 @@
             <ul>
                 <li th:each="c : ${comments}">
                     <b th:text="${c.player}">Player</b>
-                    (<small th:text="${#dates.format(c.commented_at,'dd.MM.yyyy HH:mm')}">time</small>):
+                    (<small th:text="${#dates.format(c.commentedAt,'dd.MM.yyyy HH:mm')}">time</small>):
                     <span th:text="${c.comment}">comment text</span>
                 </li>
             </ul>

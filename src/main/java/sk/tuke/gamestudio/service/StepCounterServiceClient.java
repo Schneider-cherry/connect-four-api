@@ -1,6 +1,5 @@
 package sk.tuke.gamestudio.service;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.client.RestTemplate;
 import sk.tuke.gamestudio.entity.StepCounter;
 
@@ -8,20 +7,20 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
+/** {@link StepCounterService} implementation that calls the GameStudio REST API. */
 public class StepCounterServiceClient implements StepCounterService {
-    private final String url = "http://localhost:8080/api/StepCounter";
 
-    @Autowired
-    private RestTemplate restTemplate;
+    private final RestTemplate restTemplate;
+    private final String url;
+
+    public StepCounterServiceClient(RestTemplate restTemplate, String apiBaseUrl) {
+        this.restTemplate = restTemplate;
+        this.url = apiBaseUrl + "/api/scores";
+    }
 
     @Override
     public void addCount(StepCounter stepCounter) {
         restTemplate.postForEntity(url, stepCounter, Void.class);
-    }
-
-    @Override
-    public void reset() {
-        throw new UnsupportedOperationException("Reset is not supported on web interface");
     }
 
     @Override
@@ -30,8 +29,8 @@ public class StepCounterServiceClient implements StepCounterService {
                 restTemplate.getForEntity(url + "/" + game, StepCounter[].class).getBody()));
     }
 
-    //for tests
-    public void setRestTemplate(RestTemplate restTemplate) {
-        this.restTemplate = restTemplate;
+    @Override
+    public void reset() {
+        restTemplate.delete(url);
     }
 }

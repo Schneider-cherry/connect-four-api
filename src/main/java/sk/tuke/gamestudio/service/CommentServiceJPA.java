@@ -21,7 +21,7 @@ public class CommentServiceJPA implements CommentService {
     @Override
     public List<Comment> getComments(String game) {
         return entityManager.createQuery(
-                        "SELECT c FROM Comment c WHERE c.game = :game ORDER BY c.commented_at DESC", Comment.class)
+                        "SELECT c FROM Comment c WHERE c.game = :game ORDER BY c.commentedAt DESC", Comment.class)
                 .setParameter("game", game)
                 .getResultList();
     }
