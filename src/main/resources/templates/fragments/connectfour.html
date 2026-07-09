@@ -1,0 +1,15 @@
+<div th:fragment="field">
+    <table class="game-grid">
+        <tr th:each="row : ${#numbers.sequence(0, tiles.length - 1)}">
+            <td th:each="col : ${#numbers.sequence(0, tiles[0].length - 1)}">
+                <button hx-get="/connect-four/field?column=[[${col}]]"
+                        hx-target="#game-field"
+                        hx-swap="outerHTML"
+                        style="all: unset; cursor: pointer;">
+                    <img th:src="@{'/images/' + ${tiles[row][col]} + '.svg'}"
+                         width="90" height="90"/>
+                </button>
+            </td>
+        </tr>
+    </table>
+</div>

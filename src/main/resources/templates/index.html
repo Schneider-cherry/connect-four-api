@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Connect Four</title>
+    <script src="https://unpkg.com/htmx.org@1.9.2"></script>
+    <link rel="stylesheet" href="/css/style.css"/>
+</head>
+<body>
+<div class="container">
+    <main class="game-column">
+
+        <!-- Login/Logout -->
+        <div class="game-header">
+      <span th:if="${@userController.logged}">
+        Logged in as: <b th:text="${@userController.loggedUser.login}"></b>
+        &nbsp;|&nbsp;<a th:href="@{/logout}">Logout</a>
+      </span>
+            <span th:if="${not @userController.logged}">
+        Not logged. Please <a th:href="@{/login}">Login</a>.
+      </span>
+        </div>
+
+
+        <div class="title-container">
+            <h1 class="game-title">Connect Four</h1>
+            <a href="/connect-four/new" class="restart-button">Restart</a>
+        </div>
+
+        <div class="game-rules">
+            <p>Rules: get four of your counters in a row—horizontally, vertically or diagonally—to win.</p>
+        </div>
+
+        <div class="side-logo">
+            <img src="/images/player-vs-ai.svg" alt="Player vs AI" />
+            <div class="side-logo-label">Player vs AI</div>
+        </div>
+
+
+        <div class="game-container">
+            <img src="/images/board-layer-white-large.svg" alt="White Holes" class="board-overlay"/>
+            <div id="game-field" th:utext="${htmlField}"></div>
+            <img src="/images/board-layer-black-large.svg" alt="Black Board" class="board-background"/>
+        </div>
+
+        <div class="turn-banner"
+             th:classappend="${playerTurn} ? ' player-turn' : ' bot-turn'">
+            <span th:if="${playerTurn}">PLAYER’S TURN</span>
+            <span th:unless="${playerTurn}">BOT’S TURN</span>
+        </div>
+    </main>
+
+    <aside class="sidebar">
+        <!-- Best Scores -->
+        <section class="best-scores">
+            <h3>Best Scores</h3>
+            <ul>
+                <li th:each="s : ${bestScores}">
+                    <span th:text="${s.player}">Player</span>:
+                    <span th:text="${s.counter}">0</span>
+                </li>
+            </ul>
+        </section>
+
+        <!-- Comments -->
+        <section id="comments-section" class="comments-container">
+            <h3>Comments</h3>
+            <ul>
+                <li th:each="c : ${comments}">
+                    <b th:text="${c.player}">Player</b>
+                    (<small th:text="${#dates.format(c.commented_at,'dd.MM.yyyy HH:mm')}">time</small>):
+                    <span th:text="${c.comment}">comment text</span>
+                </li>
+            </ul>
+            <form hx-post="@{/connect-four/comment}"
+                  hx-trigger="submit"
+                  hx-target="#comments-section"
+                  hx-swap="outerHTML"
+                  class="comment-form">
+                <textarea name="text" rows="2" placeholder="Your comment…"></textarea>
+                <button type="submit">Post Comment</button>
+            </form>
+        </section>
+
+        <!-- Rating -->
+        <section id="rating-section" class="rating-container">
+            <h3>Average Rating</h3>
+            <p><b th:text="${averageRating}">0</b> ★</p>
+            <form hx-post="@{/connect-four/rate}"
+                  hx-trigger="submit"
+                  hx-target="#rating-section"
+                  hx-swap="outerHTML"
+                  class="rating-form">
+                <label>
+                    Rate this Game:
+                    <select name="stars">
+                        <option th:each="i : ${#numbers.sequence(1,5)}"
+                                th:value="${i}" th:text="${i}">1</option>
+                    </select>
+                </label>
+                <button type="submit">Rate</button>
+            </form>
+        </section>
+    </aside>
+</div>
+</body>
+</html>
