@@ -2,27 +2,28 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8"/>
-    <title>Login</title>
+    <title>Login · Connect Four</title>
     <link rel="stylesheet" href="/css/style.css"/>
 </head>
 <body>
 
 <div class="login-container">
-    <h2>Login to GameStudio</h2>
+    <h2>Connect Four</h2>
+    <p class="login-subtitle">Sign in to play, rate and comment</p>
 
     <div th:if="${error}" class="error">
         Invalid credentials, please try again.
     </div>
 
-    <form th:action="@{/login}" method="post">
+    <form class="login-form" th:action="@{/login}" method="post">
         <label>
-            Username:<br/>
-            <input type="text" name="login" required/>
-        </label><br/><br/>
+            Username
+            <input type="text" name="login" required autofocus/>
+        </label>
         <label>
-            Password:<br/>
+            Password
             <input type="password" name="passwd" required/>
-        </label><br/><br/>
+        </label>
         <button type="submit">Log In</button>
     </form>
 </div>
